@@ -1,0 +1,8 @@
+title: Zomboid Experimental Mods
+description: Small experiments for Project Zomboid Build 42
+repository: battleguard/zomboid-experimental-mods
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: experiment

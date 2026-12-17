@@ -1,0 +1,4 @@
+name=Zomboid Experimental Mods
+id=ZomboidExperimentalMods
+description=Small, switchable Build 42 experiments. Crafting Wishlist uses NeatUI Framework with optional Comfy Grid and Home Inventory support.
+loadModAfter=\NeatUI_Framework,\ComfyGrid,\home_inventory_cleanui

@@ -1,0 +1,143 @@
+:root {
+  background: var(--page-background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.65;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.15em;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.site-nav,
+.experiment {
+  box-sizing: border-box;
+  max-width: 71rem;
+  margin: 0 auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  flex-wrap: wrap;
+  padding-block: 0.9rem;
+}
+
+.site-name {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.experiment {
+  padding-block: 2.5rem 4rem;
+}
+
+.experiment h1,
+.experiment h2,
+.experiment h3 {
+  line-height: 1.2;
+}
+
+.experiment h1 {
+  font-size: clamp(2.35rem, 6vw, 3.8rem);
+  margin: 0 0 1rem;
+}
+
+.experiment h2 {
+  margin: 2.5rem 0 0.85rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 1.7rem;
+}
+
+.experiment h3 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.experiment p,
+.experiment li {
+  max-width: 86ch;
+}
+
+.experiment img,
+.experiment video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #1e2620;
+  border-radius: 0.3rem;
+}
+
+.experiment figure {
+  margin: 1.5rem 0 2rem;
+}
+
+.experiment figcaption {
+  margin-top: 0.65rem;
+  color: var(--secondary-text);
+  font-size: 0.95rem;
+}
+
+.experiment code {
+  padding: 0.1em 0.25em;
+  background: var(--inline-code);
+  overflow-wrap: anywhere;
+}
+
+.experiment pre {
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  background: var(--code-background);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.experiment pre code {
+  padding: 0;
+  background: transparent;
+  overflow-wrap: normal;
+}
+
+.experiment .highlight :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow) {
+  color: var(--syntax-keyword);
+}
+
+.experiment .highlight :is(.s, .s1, .s2, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss) {
+  color: var(--syntax-string);
+}
+
+.experiment .highlight :is(.m, .mb, .mf, .mh, .mi, .mo, .il) {
+  color: var(--syntax-number);
+}
+
+.experiment .highlight :is(.c, .c1, .ch, .cm, .cp, .cs) {
+  color: var(--syntax-comment);
+}
+
+.experiment .highlight :is(.nb, .nc, .nf) {
+  color: var(--syntax-name);
+}

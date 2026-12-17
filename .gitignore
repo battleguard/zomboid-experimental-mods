@@ -1,0 +1,5 @@
+__pycache__/
+.zombie/
+zombie.json
+userdata/*
+!userdata/mods/
