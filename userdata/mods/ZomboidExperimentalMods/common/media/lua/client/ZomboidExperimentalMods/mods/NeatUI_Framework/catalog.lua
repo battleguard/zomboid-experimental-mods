@@ -9,6 +9,8 @@ ZEMToolGroups = {
     { name = "File and small files", trade = "General workshop", ids = { "Base.SmallFileSet", "Base.File" } },
     { name = "Whetstone", trade = "General workshop", ids = { "Base.CrudeWhetstone", "Base.Whetstone" } },
     { name = "Funnel", trade = "General workshop", ids = { "Base.Funnel" } },
+    -- Vehicle actions check inventory directly, outside retained crafting inputs.
+    { name = "Rubber Hose", trade = "Vehicle maintenance", ids = { "Base.RubberHose" }, action = "Siphon gas" },
     { name = "Wood saw", trade = "Carpentry & construction", ids = { "Base.CrudeSaw", "Base.GardenSaw", "Base.Saw_Flint" } },
     { name = "Axe or chopping tool", trade = "Carpentry & construction", ids = { "Base.TableLeg_Sawblade", "Base.Axe_Old", "Base.BaseballBat_Sawblade", "Base.AxeStone", "Base.Axe", "Base.HandAxe_Old", "Base.HandAxe", "Base.HandAxeForged", "Base.LongHandle_Sawblade", "Base.StoneAxeLarge", "Base.BaseballBat_Metal_Sawblade", "Base.Plank_Sawblade", "Base.Axe_Sawblade", "Base.Axe_Sawblade_Hatchet", "Base.Axe_ScrapCleaver", "Base.ShortBat_Sawblade", "Base.ScrapWeaponSpade", "Base.WoodAxe", "Base.WoodAxeForged" } },
     { name = "Carpentry chisel", trade = "Carpentry & construction", ids = { "Base.CarpentryChisel" } },

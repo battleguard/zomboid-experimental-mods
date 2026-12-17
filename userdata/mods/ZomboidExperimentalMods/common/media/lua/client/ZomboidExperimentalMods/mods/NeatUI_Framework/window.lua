@@ -26,15 +26,18 @@ function Window:createChildren()
     local top = self:titleBarHeight()+pad
     local width = self.width-2*pad
     local action = math.max(116, getTextManager():MeasureStringX(font,"Wanted only")+32)
-    self.statusX = width-action-20
+    self.hideWidth = math.max(66, getTextManager():MeasureStringX(font,"Unhide")+16)
+    self.hideX = width-self.hideWidth-18
+    self.statusWidth = math.max(94, getTextManager():MeasureStringX(font,titles.missing)+18)
+    self.statusX = self.hideX-self.statusWidth-6
     self.tradeX = math.floor(self.statusX*0.55)
-    self.search = ISTextEntryBox:new("",pad,top,width-action-8,row-4)
+    self.search = ISTextEntryBox:new("",pad,top,width-action*2-16,row-4)
     self.search:initialise()
     self:addChild(self.search)
     self.search:setClearButton(true)
     self.search:setPlaceholderText("Search tools or trades")
     Theme.styleInput(self.search)
-    self.filter = Theme.createButton(pad+width-action,top,action,row-4,"All tools",self,
+    self.filter = Theme.createButton(pad+width-action*2-8,top,action,row-4,"All tools",self,
         function(panel,button)
             panel.wantedOnly = not panel.wantedOnly
             button:setTitle(panel.wantedOnly and "Wanted only" or "All tools")
@@ -43,6 +46,15 @@ function Window:createChildren()
         end)
     self.filter:initialise()
     self:addChild(self.filter)
+    self.visibility = Theme.createButton(pad+width-action,top,action,row-4,"Show hidden",self,
+        function(panel,button)
+            panel.showHidden = not panel.showHidden
+            button:setActive(panel.showHidden)
+            panel:populate()
+        end)
+    self.visibility:initialise()
+    self.visibility:setTooltip("Include hidden tools so you can unhide them.")
+    self:addChild(self.visibility)
     self.headY = top+row+6
     local listY = self.headY+row-6
     self.rows = NIScrollView:new(pad,listY,width,self.height-listY-row-4)
@@ -60,6 +72,7 @@ function Window:prerender()
         self.bodyVisible = visible
         self.search:setVisible(visible)
         self.filter:setVisible(visible)
+        self.visibility:setVisible(visible)
         self.rows:setVisible(visible)
     end
     if not visible then return end
@@ -69,7 +82,8 @@ function Window:prerender()
     local textY = y+math.floor((row-6-line)/2)
     self:drawText("Tool",pad+10,textY,1,1,1,1,font)
     self:drawText("Trade",pad+self.tradeX,textY,1,1,1,1,font)
-    self:drawTextCentre("Status",pad+self.statusX+self.filter.width/2,textY,1,1,1,1,font)
+    self:drawTextCentre("Status",pad+self.statusX+self.statusWidth/2,textY,1,1,1,1,font)
+    self:drawTextCentre("List",pad+self.hideX+self.hideWidth/2,textY,1,1,1,1,font)
     if self.shown == 0 then
         self:drawTextCentre("No matching tools",self.width/2,self.rows.y+row,0.78,0.78,0.78,1,font)
     end
@@ -82,13 +96,14 @@ end
 function Window:render() Theme.renderWindow(self,Base) end
 
 function Window:updateSummary()
-    local want, have = 0, 0
+    local want, have, hidden = 0, 0, 0
     for _, group in ipairs(ZEMToolGroups) do
         local mark = Wish.status(self.player,group.name)
-        if mark == "want" then want = want+1 end
-        if mark == "have" then have = have+1 end
+        if Wish.isHidden(self.player,group.name) then hidden = hidden+1
+        elseif mark == "want" then want = want+1
+        elseif mark == "have" then have = have+1 end
     end
-    self.summary = want.." wanted     "..have.." owned"
+    self.summary = want.." wanted     "..have.." owned     "..hidden.." hidden"
 end
 
 local function paint(button,mark)
@@ -118,8 +133,14 @@ local function drawRow(self)
     self:drawText(self.tradeText,self.tradeX,y,0.77,0.79,0.79,1,font)
 end
 
-function Window:populate()
+local function toggleHidden(panel,button)
+    Wish.toggleHidden(panel.player,button.groupName)
+    panel:populate(true)
+end
+
+function Window:populate(keepPosition)
     local scroll = self.rows
+    local offset = keepPosition and scroll:getYScroll() or 0
     while #scroll.scrollChildren>0 do
         scroll:removeScrollChild(scroll.scrollChildren[#scroll.scrollChildren])
     end
@@ -130,8 +151,10 @@ function Window:populate()
     self.shown = 0
     for _,group in ipairs(ZEMToolGroups) do
         local mark = Wish.status(self.player,group.name)
-        local terms = group.name.." "..group.trade.." "..table.concat(group.ids," ")
-        if (not self.wantedOnly or mark=="want") and string.find(string.lower(terms),query,1,true) then
+        local hidden = Wish.isHidden(self.player,group.name)
+        local terms = (group.action or "").." "..group.name.." "..group.trade.." "..table.concat(group.ids," ")
+        if (self.showHidden or not hidden) and (not self.wantedOnly or mark=="want")
+            and string.find(string.lower(terms),query,1,true) then
             local y = self.shown*row
             local label = ISUIElement:new(0,y,scroll.width-16,row)
             label:initialise()
@@ -145,16 +168,25 @@ function Window:populate()
             label.tradeText = NeatTool.truncateText(group.trade,self.statusX-self.tradeX-8,font)
             label.render = drawRow
             scroll:addScrollChild(label)
-            local button = Theme.createButton(self.statusX,y+3,self.filter.width,row-6,"",self,cycle)
+            local button = Theme.createButton(self.statusX,y+3,self.statusWidth,row-6,"",self,cycle)
             button:initialise()
             button.tool = group.name
             paint(button,mark)
-            button:setTooltip(name.." / "..table.concat(group.ids," / "))
+            button:setTooltip((group.action or name).." / "..table.concat(group.ids," / "))
             scroll:addScrollChild(button)
+            local hide = Theme.createButton(self.hideX,y+3,self.hideWidth,row-6,
+                hidden and "Unhide" or "Hide",self,toggleHidden)
+            hide:initialise()
+            hide.groupName = group.name
+            hide:setActive(hidden)
+            hide:setTooltip(hidden and "Restore this tool and its saved status." or
+                "Hide this tool and stop highlighting it in loot.")
+            scroll:addScrollChild(hide)
             self.shown = self.shown+1
         end
     end
     scroll:setScrollHeight(self.shown*row)
+    scroll:setYScroll(offset)
     scroll:updateScroll()
     self:updateSummary()
 end
@@ -163,7 +195,7 @@ local window
 function Wish.show(player)
     if not player or not Wish.enabled() then return end
     if not window then
-        local w = math.min(getCore():getScreenWidth(), math.max(564, line*34))
+        local w = math.min(getCore():getScreenWidth(), math.max(582, line*35))
         local h = math.min(getCore():getScreenHeight()-40, 630)
         window = Window:new(math.floor((getCore():getScreenWidth()-w)/2), 30, w, h)
         Theme.initWindow(window)

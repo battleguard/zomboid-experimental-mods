@@ -55,6 +55,9 @@ class WishlistTest(unittest.TestCase):
     def test_rules(self):
         self.cases.rules()
 
+    def test_hidden_hose(self):
+        self.cases.hidden()
+
     def test_characters(self):
         self.cases.characters()
 

@@ -4,7 +4,7 @@ title: Zomboid Experimental Mods
 
 One Build 42 mod, with a separate switch for each experiment. Open **Options → Mods → Zomboid Experimental Mods** to choose which ones run.
 
-[Download the collection](downloads/ZomboidExperimentalMods.zip?v=neatui) · [Installation](#installation) · [Report an issue](https://github.com/battleguard/zomboid-experimental-mods/issues)
+[Download the collection](downloads/ZomboidExperimentalMods.zip?v=hide) · [Installation](#installation) · [Report an issue](https://github.com/battleguard/zomboid-experimental-mods/issues)
 
 ## Mods that build on other mods
 
@@ -12,7 +12,7 @@ One Build 42 mod, with a separate switch for each experiment. Open **Options →
 
 Mark a hammer **Want**. A gold outline picks it out in loot. If Home Inventory already lists a hammer in one of your zones, the outline stays off.
 
-[![Crafting Wishlist and highlighted tools in Comfy Grid](mods/media/crafting-wishlist/wishlist.png?v=neatui)](mods/crafting-wishlist.html)
+[![Crafting Wishlist and highlighted tools in Comfy Grid](mods/media/crafting-wishlist/wishlist.png?v=hide)](mods/crafting-wishlist.html)
 
 Requires **NeatUI Framework**. Supports **Comfy Grid** and **Home Inventory**. [See setup and examples](mods/crafting-wishlist.html).
 

@@ -27,7 +27,7 @@ local cases = {}
 function cases.rules()
     local count = 0
     for _ in pairs(wish.groups) do count=count+1 end
-    assert(#ZEMToolGroups==64 and count==197)
+    assert(#ZEMToolGroups==65 and count==198)
     local seen = {}
     for _, group in ipairs(ZEMToolGroups) do
         assert(#group.ids > 0 and not seen[group.name], group.name)
@@ -149,6 +149,23 @@ function cases.vanilla_rows()
     assert(borders==0)
     ISInventoryPane.drawItemDetails(pane, item, 2, 0, 4, false)
     assert(borders==2)
+end
+
+function cases.hidden()
+    local hose = {getContainer=function() return bin end,getFullType=function() return "Base.RubberHose" end}
+    local other = {getModData=function() return {} end}
+    local name = assert(wish.groups[hose:getFullType()])
+    wish.cycle(player,name)
+    assert(wish.matches(hose))
+    wish.toggleHidden(player,name)
+    assert(wish.isHidden(player,name) and not wish.isHidden(other,name))
+    assert(not wish.matches(hose) and wish.status(player,name)=="want")
+    wish.toggleHidden(player,name)
+    assert(wish.matches(hose))
+    wish.cycle(player,name)
+    wish.toggleHidden(player,name)
+    wish.toggleHidden(player,name)
+    assert(wish.status(player,name)=="have" and not wish.matches(hose))
 end
 
 return cases

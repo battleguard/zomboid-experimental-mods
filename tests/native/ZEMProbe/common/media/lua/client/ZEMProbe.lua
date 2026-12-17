@@ -105,6 +105,33 @@ local function tick()
         print("[ZEM] reopen passed")
     elseif step==9 then
         capture("collected")
+    elseif step==10 then
+        panel.filter.onclick(panel,panel.filter)
+        panel.search:setText("siphon")
+        panel:populate()
+        assert(panel.shown==1)
+        mark("Rubber Hose","want")
+        local function hideButton()
+            for _,child in ipairs(panel.rows.scrollChildren) do
+                if child.groupName=="Rubber Hose" then return child end
+            end
+            error("Missing hose visibility control")
+        end
+        local hide=hideButton()
+        hide.onclick(panel,hide)
+        assert(panel.shown==0)
+        panel.visibility.onclick(panel,panel.visibility)
+        assert(panel.shown==1 and hideButton():getTitle()=="Unhide")
+    elseif step==11 then
+        capture("hidden")
+        local restore
+        for _,child in ipairs(panel.rows.scrollChildren) do
+            if child.groupName=="Rubber Hose" then restore=child end
+        end
+        restore.onclick(panel,restore)
+        panel.visibility.onclick(panel,panel.visibility)
+        assert(panel.shown==1 and button("Rubber Hose"):getTitle()=="Want")
+        print("[ZEM] hide and restore passed")
         Events.OnTickEvenPaused.Remove(tick)
         print("[ZEM] complete")
     end

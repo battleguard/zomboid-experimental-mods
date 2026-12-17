@@ -28,6 +28,17 @@ function Wish.cycle(player, name)
     data.ZEMCraftingTools[name] = nextMark[Wish.status(player, name)]
 end
 
+function Wish.isHidden(player, name)
+    local hidden = player:getModData().ZEMHiddenTools
+    return hidden and hidden[name] == true or false
+end
+
+function Wish.toggleHidden(player, name)
+    local data = player:getModData()
+    data.ZEMHiddenTools = data.ZEMHiddenTools or {}
+    data.ZEMHiddenTools[name] = not Wish.isHidden(player, name) or nil
+end
+
 function Wish.useHome()
     return on("home") and HomeInventory and HomeInventory.Manager
 end
@@ -37,7 +48,7 @@ function Wish.matches(item, playerNum)
     local name = Wish.groups[item:getFullType()]
     if not name or not Wish.enabled() or not on("highlight") then return false end
     local player = getSpecificPlayer(playerNum or 0)
-    if not player or Wish.status(player, name) ~= "want" then return false end
+    if not player or Wish.status(player, name) ~= "want" or Wish.isHidden(player, name) then return false end
     local container = item:getContainer()
     if not container then return false end
     container = container:getOutermostContainer() or container
