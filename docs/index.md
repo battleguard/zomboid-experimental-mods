@@ -12,6 +12,8 @@ One Build 42 mod, with a separate switch for each experiment. Open **Options →
 
 Mark a hammer **Want**. A gold outline picks it out in loot. If Home Inventory already lists a hammer in one of your zones, the outline stays off.
 
+[![Crafting Wishlist and highlighted tools in Comfy Grid](mods/media/crafting-wishlist/wishlist.png)](mods/crafting-wishlist.html)
+
 Requires **NeatUI Framework**. Supports **Comfy Grid** and **Home Inventory**. [See setup and examples](mods/crafting-wishlist.html).
 
 ## Standalone mods

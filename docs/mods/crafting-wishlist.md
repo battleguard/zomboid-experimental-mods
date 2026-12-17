@@ -4,11 +4,21 @@ title: Crafting Wishlist
 
 Find missing tools while looting. This experiment brings the [browser checklist](https://battleguard.github.io/zomboid-tool-wishlist/) into Project Zomboid. Its 64 groups cover 197 item types. Each character has a separate list. Browser selections stay in the browser.
 
+<figure>
+  <a href="media/crafting-wishlist/wishlist.png"><img src="media/crafting-wishlist/wishlist.png" alt="Crafting Wishlist beside the Comfy Grid loot window. Hammer and hand drill have gold borders." width="1344" height="840" loading="lazy"></a>
+  <figcaption>The hammer and hand drill are marked Want. The screwdriver between them is marked Have, so it has no border. Select any screenshot for the full-size view.</figcaption>
+</figure>
+
 ## Set up
 
 Enable [NeatUI Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3508537032) and [the collection](../downloads/ZomboidExperimentalMods.zip). The panel uses the framework’s scrolling list.
 
 Right-click any inventory item and select **Crafting Wishlist**. You can also assign **Open crafting wishlist** in Mod Options. Search by tool, trade or item ID. Click **All tools** to show just wanted groups.
+
+<figure>
+  <a href="media/crafting-wishlist/tailoring.png"><img src="media/crafting-wishlist/tailoring.png" alt="Seven tailoring tools with Knitting needles marked Want." width="1344" height="840" loading="lazy"></a>
+  <figcaption>Search for tailoring to see sewing needles, knitting needles, scissors and other tools for that trade.</figcaption>
+</figure>
 
 ## Try it with a hammer
 
@@ -22,6 +32,16 @@ Click the button next to Hammer to cycle through the three states.
 
 A stone hammer and a forged hammer belong to the same group. Hover over its button to see the matching IDs. Taking an item does not change the status. The wishlist never changes Favorite or Unwanted flags.
 
+<figure>
+  <a href="media/crafting-wishlist/wanted.png"><img src="media/crafting-wishlist/wanted.png" alt="Wanted only shows Hammer, Hand drill and Knitting needles." width="1344" height="840" loading="lazy"></a>
+  <figcaption>Before changing Hammer, the wishlist shows three wanted tools. Two are on the ground.</figcaption>
+</figure>
+
+<figure>
+  <a href="media/crafting-wishlist/collected.png"><img src="media/crafting-wishlist/collected.png" alt="After marking Hammer as Have, only the hand drill retains its gold outline." width="1344" height="840" loading="lazy"></a>
+  <figcaption>After changing Hammer to Have, it disappears from Wanted only and loses its border. The hammer is still on the ground.</figcaption>
+</figure>
+
 ## Where highlights appear
 
 - [Comfy Grid](https://steamcommunity.com/sharedfiles/filedetails/?id=3772457854) gets a gold tile border once the item is revealed. The standard inventory uses a gold row outline. Carried items are excluded.
@@ -30,4 +50,6 @@ A stone hammer and a forged hammer belong to the same group. Hover over its butt
 
 ## Test status
 
-Build 42.22.2, single-player. An isolated game loaded the panel with test character data, cycled Hammer and filtered for knitting needles. Lua tests cover highlight rules with simulated containers. Highlight placement, saved character persistence and live home counts still need a playtest.
+These screenshots come from a disposable Build 42.22.2 single-player world with Comfy Grid 1.12.0. The [in-game scenario](https://github.com/battleguard/zomboid-experimental-mods/tree/main/tests/native) checks status changes, trade search, the wanted filter and reopening the panel. The screenshots show the highlight change with the same loot in place.
+
+[Automated tests](https://github.com/battleguard/zomboid-experimental-mods/actions/workflows/tests.yml) also check character separation, carried bags, switches, vanilla rows and Home Inventory rules using simulated data. Saving and reloading a character and refreshing a real home zone still need a playtest.
