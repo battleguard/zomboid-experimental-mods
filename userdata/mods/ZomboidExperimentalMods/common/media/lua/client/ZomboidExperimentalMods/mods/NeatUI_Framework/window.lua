@@ -1,121 +1,160 @@
 if not getActivatedMods():contains("NeatUI_Framework") then return end
 require "ZomboidExperimentalMods/mods/NeatUI_Framework/crafting-wishlist"
-require "ISUI/ISCollapsableWindow"
-require "ISUI/ISButton"
-require "ISUI/ISLabel"
+require "ZomboidExperimentalMods/mods/NeatUI_Framework/theme"
+require "ISUI/ISCollapsableWindowJoypad"
 require "ISUI/ISTextEntryBox"
-require "ISUI/ISImage"
 require "NeatUI_Framework/ScrollView/niscrollbar"
 require "NeatUI_Framework/ScrollView/NIScrollView"
+require "NeatUI_Framework/NeatTool/neattool_truncatetext"
 
-local Wish = ZEMWishlist
-local Window = ISCollapsableWindow:derive("ZEMCraftingWishlist")
+local Wish, Theme = ZEMWishlist, ZEMWishlistTheme
+local Base = ISCollapsableWindowJoypad
+local Window = Base:derive("ZEMCraftingWishlist")
 local font = UIFont.Small
 local line = getTextManager():getFontHeight(font)
-local row = math.max(32, line + 14)
+local row = math.max(36, line+16)
+local pad = 12
 local options = PZAPI.ModOptions:getOptions("ZomboidExperimentalMods")
-local titles = { missing = "Don't have", want = "Want", have = "Have" }
-local colors = {
-    missing = {r=0.16,g=0.18,b=0.19,a=1},
-    want = {r=0.47,g=0.29,b=0.04,a=1},
-    have = {r=0.12,g=0.32,b=0.21,a=1},
-}
+local titles = {missing="Don't have", want="Want", have="Have"}
+
+function Window:titleBarHeight() return Theme.windowTitleBarHeight(self, Base) end
+function Window:getWindowTitle() return self.title end
 
 function Window:createChildren()
-    ISCollapsableWindow.createChildren(self)
-    local top = self:titleBarHeight() + 10
-    local width = self.width - 24
-    self.search = ISTextEntryBox:new("", 12, top, width-130, row)
+    Base.createChildren(self)
+    Theme.createWindowHeader(self)
+    local top = self:titleBarHeight()+pad
+    local width = self.width-2*pad
+    local action = math.max(116, getTextManager():MeasureStringX(font,"Wanted only")+32)
+    self.statusX = width-action-20
+    self.tradeX = math.floor(self.statusX*0.55)
+    self.search = ISTextEntryBox:new("",pad,top,width-action-8,row-4)
     self.search:initialise()
     self:addChild(self.search)
     self.search:setClearButton(true)
     self.search:setPlaceholderText("Search tools or trades")
-    self.search.target = self
-    self.search.onTextChangeFunction = function(panel) panel:populate() end
-    local filter = ISButton:new(self.width-134, top, 122, row, "All tools", self,
-        function(panel, button)
+    Theme.styleInput(self.search)
+    self.filter = Theme.createButton(pad+width-action,top,action,row-4,"All tools",self,
+        function(panel,button)
             panel.wantedOnly = not panel.wantedOnly
             button:setTitle(panel.wantedOnly and "Wanted only" or "All tools")
+            button:setActive(panel.wantedOnly)
             panel:populate()
         end)
-    filter:initialise()
-    self:addChild(filter)
-    top = top + row + 8
-    self.rows = NIScrollView:new(12, top, width, self.height-top-line-22)
+    self.filter:initialise()
+    self:addChild(self.filter)
+    self.headY = top+row+6
+    local listY = self.headY+row-6
+    self.rows = NIScrollView:new(pad,listY,width,self.height-listY-row-4)
     self.rows:initialise()
     self:addChild(self.rows)
-    self.summary = ISLabel:new(12, self.height-line-12, line, "", 1, 0.79, 0.36, 1, font, true)
-    self.summary:initialise()
-    self:addChild(self.summary)
+    self.search.target = self
+    self.search.onTextChangeFunction = function(panel) panel:populate() end
 end
+
+function Window:prerender()
+    Base.prerender(self)
+    Theme.drawWindowBody(self)
+    local visible = Theme.isWindowBodyVisible(self)
+    if visible ~= self.bodyVisible then
+        self.bodyVisible = visible
+        self.search:setVisible(visible)
+        self.filter:setVisible(visible)
+        self.rows:setVisible(visible)
+    end
+    if not visible then return end
+    local y, w = self.headY, self.rows.width
+    Theme.drawContentPanel(self,pad,y,w,self.rows.height+row-6)
+    Theme.drawInnerTitle(self,pad,y,w,row-6)
+    local textY = y+math.floor((row-6-line)/2)
+    self:drawText("Tool",pad+10,textY,1,1,1,1,font)
+    self:drawText("Trade",pad+self.tradeX,textY,1,1,1,1,font)
+    self:drawTextCentre("Status",pad+self.statusX+self.filter.width/2,textY,1,1,1,1,font)
+    if self.shown == 0 then
+        self:drawTextCentre("No matching tools",self.width/2,self.rows.y+row,0.78,0.78,0.78,1,font)
+    end
+    local bottom = self.height-math.floor((row+line)/2)-2
+    self:drawText(self.summary or "",pad+4,bottom,1,0.68,0.30,1,font)
+    self:drawTextRight((self.shown or 0).." of "..#ZEMToolGroups.." tools",
+        self.width-pad-4,bottom,0.83,0.83,0.83,1,font)
+end
+
+function Window:render() Theme.renderWindow(self,Base) end
 
 function Window:updateSummary()
     local want, have = 0, 0
     for _, group in ipairs(ZEMToolGroups) do
-        local mark = Wish.status(self.player, group.name)
-        if mark == "want" then want = want + 1 end
-        if mark == "have" then have = have + 1 end
+        local mark = Wish.status(self.player,group.name)
+        if mark == "want" then want = want+1 end
+        if mark == "have" then have = have+1 end
     end
-    self.summary:setName(want .. " wanted     " .. have .. " owned     " .. #ZEMToolGroups .. " tools")
+    self.summary = want.." wanted     "..have.." owned"
 end
 
-local function paint(button, mark)
+local function paint(button,mark)
     button:setTitle(titles[mark])
-    button.backgroundColor = colors[mark]
+    if mark=="have" then button:setActiveColor(0.18,0.50,0.34)
+    else button:setActiveColor(0.90,0.46,0.09) end
+    button:setActive(mark~="missing")
 end
 
-local function cycle(panel, button)
-    Wish.cycle(panel.player, button.tool)
-    if panel.wantedOnly then
-        panel:populate()
-    else
-        paint(button, Wish.status(panel.player, button.tool))
+local function cycle(panel,button)
+    Wish.cycle(panel.player,button.tool)
+    if panel.wantedOnly then panel:populate() else
+        paint(button,Wish.status(panel.player,button.tool))
         panel:updateSummary()
     end
 end
 
+local function drawRow(self)
+    local shade = self:isMouseOver() and 0.13 or (self.alt and 0.055 or 0)
+    self:drawRect(0,0,self.width,row-1,shade,1,1,1)
+    self:drawRectBorder(0,0,self.width,row,0.16,0.55,0.55,0.55)
+    if self.icon then
+        self:drawTextureScaledAspect(self.icon,6,4,row-8,row-8,1,1,1,1)
+    end
+    local y = math.floor((row-line)/2)
+    self:drawText(self.nameText,row+6,y,0.96,0.96,0.96,1,font)
+    self:drawText(self.tradeText,self.tradeX,y,0.77,0.79,0.79,1,font)
+end
+
 function Window:populate()
     local scroll = self.rows
-    while #scroll.scrollChildren > 0 do
+    while #scroll.scrollChildren>0 do
         scroll:removeScrollChild(scroll.scrollChildren[#scroll.scrollChildren])
     end
     scroll:resetScroll()
-    local function add(child)
-        child:initialise()
-        scroll:addScrollChild(child)
-    end
     local query = string.lower(self.search:getInternalText() or "")
-    local y, trade = 0, nil
     local home = Wish.useHome()
-    if home then ZEMToolHome.refresh(Wish.groups, getTimestampMs()) end
-    for _, group in ipairs(ZEMToolGroups) do
-        local mark = Wish.status(self.player, group.name)
-        local terms = group.name .. " " .. group.trade .. " " .. table.concat(group.ids, " ")
-        if (not self.wantedOnly or mark == "want") and string.find(string.lower(terms), query, 1, true) then
-            if trade ~= group.trade then
-                trade = group.trade
-                add(ISLabel:new(2, y, row, trade, 1, 0.78, 0.38, 1, font, true))
-                y = y + row
-            end
+    if home then ZEMToolHome.refresh(Wish.groups,getTimestampMs()) end
+    self.shown = 0
+    for _,group in ipairs(ZEMToolGroups) do
+        local mark = Wish.status(self.player,group.name)
+        local terms = group.name.." "..group.trade.." "..table.concat(group.ids," ")
+        if (not self.wantedOnly or mark=="want") and string.find(string.lower(terms),query,1,true) then
+            local y = self.shown*row
+            local label = ISUIElement:new(0,y,scroll.width-16,row)
+            label:initialise()
+            label.alt = self.shown%2==1
             local script = getScriptManager():FindItem(group.ids[1])
-            local texture = script and script:getNormalTexture()
-            if texture then
-                local image = ISImage:new(2, y+3, row-8, row-8, texture)
-                image.autoScale = true
-                add(image)
-            end
-            local note = home and ZEMToolHome.has(group.name) and "  (at home)" or ""
-            add(ISLabel:new(row, y, row, group.name .. note, 0.94, 0.95, 0.94, 1, font, true))
-            local button = ISButton:new(scroll.width-142, y+1, 116, row-3, "", self, cycle)
+            label.icon = script and script:getNormalTexture()
+            local stocked = home and ZEMToolHome.has(group.name)
+            local name = group.name .. (stocked and " (at home)" or "")
+            label.nameText = NeatTool.truncateText(name,self.tradeX-row-14,font)
+            label.tradeX = self.tradeX
+            label.tradeText = NeatTool.truncateText(group.trade,self.statusX-self.tradeX-8,font)
+            label.render = drawRow
+            scroll:addScrollChild(label)
+            local button = Theme.createButton(self.statusX,y+3,self.filter.width,row-6,"",self,cycle)
+            button:initialise()
             button.tool = group.name
-            add(button)
-            paint(button, mark)
-            button:setTooltip(table.concat(group.ids, " / "))
-            y = y + row
+            paint(button,mark)
+            button:setTooltip(name.." / "..table.concat(group.ids," / "))
+            scroll:addScrollChild(button)
+            self.shown = self.shown+1
         end
     end
-    if y == 0 then add(ISLabel:new(4, 4, row, "No matching tools", 1, 1, 1, 1, font, true)) end
-    scroll:setScrollHeight(y)
+    scroll:setScrollHeight(self.shown*row)
     scroll:updateScroll()
     self:updateSummary()
 end
@@ -124,10 +163,11 @@ local window
 function Wish.show(player)
     if not player or not Wish.enabled() then return end
     if not window then
-        local w = math.min(getCore():getScreenWidth(), math.max(510, line*32))
+        local w = math.min(getCore():getScreenWidth(), math.max(564, line*34))
         local h = math.min(getCore():getScreenHeight()-40, 630)
         window = Window:new(math.floor((getCore():getScreenWidth()-w)/2), 30, w, h)
-        window.resizable = false
+        Theme.initWindow(window)
+        window:setResizable(false)
         window:setTitle("Crafting Wishlist")
         window:initialise()
         window:addToUIManager()

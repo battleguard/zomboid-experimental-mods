@@ -5,18 +5,18 @@ title: Crafting Wishlist
 Find missing tools while looting. This experiment brings the [browser checklist](https://battleguard.github.io/zomboid-tool-wishlist/) into Project Zomboid. Its 64 groups cover 197 item types. Each character has a separate list. Browser selections stay in the browser.
 
 <figure>
-  <a href="media/crafting-wishlist/wishlist.png"><img src="media/crafting-wishlist/wishlist.png" alt="Crafting Wishlist beside the Comfy Grid loot window. Hammer and hand drill have gold borders." width="1344" height="840" loading="lazy"></a>
+  <a href="media/crafting-wishlist/wishlist.png?v=neatui"><img src="media/crafting-wishlist/wishlist.png?v=neatui" alt="Crafting Wishlist beside the Comfy Grid loot window. Hammer and hand drill have gold borders." width="1344" height="840" loading="lazy"></a>
   <figcaption>The hammer and hand drill are marked Want. The screwdriver between them is marked Have, so it has no border. Select any screenshot for the full-size view.</figcaption>
 </figure>
 
 ## Set up
 
-Enable [NeatUI Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3508537032) and [the collection](../downloads/ZomboidExperimentalMods.zip). The panel uses the framework’s scrolling list.
+Enable [NeatUI Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3508537032) and [the collection](../downloads/ZomboidExperimentalMods.zip?v=neatui). The window uses NeatUI panels, buttons and scrolling. With Home Inventory installed and enabled, the wishlist shares its window theme and search styling.
 
-Right-click any inventory item and select **Crafting Wishlist**. You can also assign **Open crafting wishlist** in Mod Options. Search by tool, trade or item ID. Click **All tools** to show just wanted groups.
+Right-click any inventory item and select **Crafting Wishlist**. You can also assign **Open crafting wishlist** in Mod Options. The list shows each tool, its trade and its status. Search by tool, trade or item ID. Click **All tools** to show just wanted groups.
 
 <figure>
-  <a href="media/crafting-wishlist/tailoring.png"><img src="media/crafting-wishlist/tailoring.png" alt="Seven tailoring tools with Knitting needles marked Want." width="1344" height="840" loading="lazy"></a>
+  <a href="media/crafting-wishlist/tailoring.png?v=neatui"><img src="media/crafting-wishlist/tailoring.png?v=neatui" alt="Seven tailoring tools with Knitting needles marked Want." width="1344" height="840" loading="lazy"></a>
   <figcaption>Search for tailoring to see sewing needles, knitting needles, scissors and other tools for that trade.</figcaption>
 </figure>
 
@@ -33,12 +33,12 @@ Click the button next to Hammer to cycle through the three states.
 A stone hammer and a forged hammer belong to the same group. Hover over its button to see the matching IDs. Taking an item does not change the status. The wishlist never changes Favorite or Unwanted flags.
 
 <figure>
-  <a href="media/crafting-wishlist/wanted.png"><img src="media/crafting-wishlist/wanted.png" alt="Wanted only shows Hammer, Hand drill and Knitting needles." width="1344" height="840" loading="lazy"></a>
+  <a href="media/crafting-wishlist/wanted.png?v=neatui"><img src="media/crafting-wishlist/wanted.png?v=neatui" alt="Wanted only shows Hammer, Hand drill and Knitting needles." width="1344" height="840" loading="lazy"></a>
   <figcaption>Before changing Hammer, the wishlist shows three wanted tools. Two are on the ground.</figcaption>
 </figure>
 
 <figure>
-  <a href="media/crafting-wishlist/collected.png"><img src="media/crafting-wishlist/collected.png" alt="After marking Hammer as Have, only the hand drill retains its gold outline." width="1344" height="840" loading="lazy"></a>
+  <a href="media/crafting-wishlist/collected.png?v=neatui"><img src="media/crafting-wishlist/collected.png?v=neatui" alt="After marking Hammer as Have, only the hand drill retains its gold outline." width="1344" height="840" loading="lazy"></a>
   <figcaption>After changing Hammer to Have, it disappears from Wanted only and loses its border. The hammer is still on the ground.</figcaption>
 </figure>
 

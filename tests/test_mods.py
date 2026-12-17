@@ -31,6 +31,19 @@ class DistributionTest(unittest.TestCase):
             self.assertEqual(contents[path], source[path], path)
 
 
+class ThemeTest(unittest.TestCase):
+    def setUp(self):
+        lua = LuaRuntime()
+        lua.globals().client = CLIENT.as_posix()
+        self.cases = lua.execute((ROOT / "tests/wishlist-theme.lua").read_text())
+
+    def test_uses_home_inventory_theme_when_active(self):
+        self.cases.home()
+
+    def test_standalone_neat_buttons(self):
+        self.cases.standalone()
+
+
 class WishlistTest(unittest.TestCase):
     def setUp(self):
         lua = LuaRuntime()
