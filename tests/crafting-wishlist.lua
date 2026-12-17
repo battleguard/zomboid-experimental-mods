@@ -168,4 +168,16 @@ function cases.hidden()
     assert(wish.status(player,name)=="have" and not wish.matches(hose))
 end
 
+function cases.trade()
+    local pipe, mold = "Glass blowing pipe", "Sheet mold"
+    wish.cycle(player,pipe)
+    wish.toggleHidden(player,mold)
+    wish.toggleTrade(player,"Glassmaking")
+    assert(wish.tradeHidden(player,"Glassmaking") and wish.isHidden(player,pipe))
+    assert(not wish.isHidden(player,"Clay sculpting tool"))
+    wish.toggleTrade(player,"Glassmaking")
+    assert(not wish.isHidden(player,pipe) and wish.status(player,pipe)=="want")
+    assert(wish.isHidden(player,mold))
+end
+
 return cases

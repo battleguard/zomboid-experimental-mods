@@ -3,6 +3,7 @@ require "ZomboidExperimentalMods/mods/NeatUI_Framework/crafting-wishlist"
 require "ZomboidExperimentalMods/mods/NeatUI_Framework/theme"
 require "ISUI/ISCollapsableWindowJoypad"
 require "ISUI/ISTextEntryBox"
+require "ISUI/ISComboBox"
 require "NeatUI_Framework/ScrollView/niscrollbar"
 require "NeatUI_Framework/ScrollView/NIScrollView"
 require "NeatUI_Framework/NeatTool/neattool_truncatetext"
@@ -55,7 +56,34 @@ function Window:createChildren()
     self.visibility:initialise()
     self.visibility:setTooltip("Include hidden tools so you can unhide them.")
     self:addChild(self.visibility)
-    self.headY = top+row+6
+    local tradeY = top+row+4
+    self.tradeBox = ISComboBox:new(pad,tradeY,width-action-8,row-4,self,function(panel,box)
+        panel.trade = box.selected > 1 and box:getOptionText(box.selected) or nil
+        panel:populate()
+    end)
+    self.tradeBox:initialise()
+    self.tradeBox:instantiate()
+    Theme.styleInput(self.tradeBox)
+    self.tradeBox:addOption("All trades")
+    local seen, trades = {}, {}
+    for _,group in ipairs(ZEMToolGroups) do
+        if not seen[group.trade] then
+            seen[group.trade] = true
+            table.insert(trades,group.trade)
+        end
+    end
+    table.sort(trades)
+    for _,trade in ipairs(trades) do self.tradeBox:addOption(trade) end
+    self:addChild(self.tradeBox)
+    self.tradeButton = Theme.createButton(pad+width-action,tradeY,action,row-4,"Hide trade",self,
+        function(panel)
+            Wish.toggleTrade(panel.player,panel.trade)
+            panel:populate()
+        end)
+    self.tradeButton:initialise()
+    self.tradeButton:setTooltip("Applies to the entire selected trade, including tools outside the search.")
+    self:addChild(self.tradeButton)
+    self.headY = tradeY+row+6
     local listY = self.headY+row-6
     self.rows = NIScrollView:new(pad,listY,width,self.height-listY-row-4)
     self.rows:initialise()
@@ -70,6 +98,8 @@ function Window:prerender()
     local visible = Theme.isWindowBodyVisible(self)
     if visible ~= self.bodyVisible then
         self.bodyVisible = visible
+        self.tradeBox:setVisible(visible)
+        self.tradeButton:setVisible(visible and self.canToggleTrade)
         self.search:setVisible(visible)
         self.filter:setVisible(visible)
         self.visibility:setVisible(visible)
@@ -148,12 +178,17 @@ function Window:populate(keepPosition)
     local query = string.lower(self.search:getInternalText() or "")
     local home = Wish.useHome()
     if home then ZEMToolHome.refresh(Wish.groups,getTimestampMs()) end
+    local restore = self.trade and Wish.tradeHidden(self.player,self.trade)
+    self.canToggleTrade = restore or false
+    self.tradeButton:setTitle(restore and "Unhide trade" or "Hide trade")
     self.shown = 0
     for _,group in ipairs(ZEMToolGroups) do
         local mark = Wish.status(self.player,group.name)
         local hidden = Wish.isHidden(self.player,group.name)
         local terms = (group.action or "").." "..group.name.." "..group.trade.." "..table.concat(group.ids," ")
-        if (self.showHidden or not hidden) and (not self.wantedOnly or mark=="want")
+        if group.trade == self.trade and not hidden then self.canToggleTrade = true end
+        if (not self.trade or group.trade == self.trade)
+            and (self.showHidden or not hidden) and (not self.wantedOnly or mark=="want")
             and string.find(string.lower(terms),query,1,true) then
             local y = self.shown*row
             local label = ISUIElement:new(0,y,scroll.width-16,row)
@@ -185,6 +220,7 @@ function Window:populate(keepPosition)
             self.shown = self.shown+1
         end
     end
+    self.tradeButton:setVisible(self.canToggleTrade and Theme.isWindowBodyVisible(self))
     scroll:setScrollHeight(self.shown*row)
     scroll:setYScroll(offset)
     scroll:updateScroll()

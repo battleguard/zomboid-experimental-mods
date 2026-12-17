@@ -30,13 +30,40 @@ end
 
 function Wish.isHidden(player, name)
     local hidden = player:getModData().ZEMHiddenTools
-    return hidden and hidden[name] == true or false
+    return hidden and (hidden[name] == true or hidden[name] == "trade") or false
 end
 
 function Wish.toggleHidden(player, name)
     local data = player:getModData()
     data.ZEMHiddenTools = data.ZEMHiddenTools or {}
     data.ZEMHiddenTools[name] = not Wish.isHidden(player, name) or nil
+end
+
+-- Preserve individual hides when restoring a trade.
+function Wish.tradeHidden(player, trade)
+    local found = false
+    local hidden = player:getModData().ZEMHiddenTools or {}
+    for _,group in ipairs(ZEMToolGroups) do
+        if group.trade == trade then
+            if not Wish.isHidden(player,group.name) then return false end
+            if hidden[group.name] == "trade" then found = true end
+        end
+    end
+    return found
+end
+
+function Wish.toggleTrade(player, trade)
+    if not trade then return end
+    local restore = Wish.tradeHidden(player,trade)
+    local data = player:getModData()
+    data.ZEMHiddenTools = data.ZEMHiddenTools or {}
+    local hidden = data.ZEMHiddenTools
+    for _,group in ipairs(ZEMToolGroups) do
+        if group.trade == trade then
+            if restore and hidden[group.name] == "trade" then hidden[group.name] = nil
+            elseif not restore and not hidden[group.name] then hidden[group.name] = "trade" end
+        end
+    end
 end
 
 function Wish.useHome()

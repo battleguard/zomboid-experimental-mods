@@ -132,6 +132,20 @@ local function tick()
         panel.visibility.onclick(panel,panel.visibility)
         assert(panel.shown==1 and button("Rubber Hose"):getTitle()=="Want")
         print("[ZEM] hide and restore passed")
+        panel.search:setText("")
+        local box = panel.tradeBox
+        for i=1,#box.options do
+            if box:getOptionText(i)=="Glassmaking" then box.selected=i end
+        end
+        box.onChange(panel,box)
+        assert(panel.shown==2 and panel.trade=="Glassmaking")
+    elseif step==12 then
+        capture("trade")
+        panel.tradeButton.onclick(panel,panel.tradeButton)
+        assert(panel.shown==0 and panel.tradeButton:getTitle()=="Unhide trade")
+        panel.tradeButton.onclick(panel,panel.tradeButton)
+        assert(panel.shown==2)
+        print("[ZEM] trade passed")
         Events.OnTickEvenPaused.Remove(tick)
         print("[ZEM] complete")
     end
